@@ -69,7 +69,7 @@ final class ChatPanel: NSPanel {
             case "w": PanelController.shared.hide(); return true
             case "1": state.switchTo(.chatgpt); return true
             case "2": state.switchTo(.claude); return true
-            case "n": web.newChat(state.active); return true
+            case "n": PanelController.shared.newChat(); return true
             case "r": web.reload(state.active); return true
             case "[": web.webView(for: state.active).goBack(); return true
             case "]": web.webView(for: state.active).goForward(); return true
@@ -386,12 +386,9 @@ final class PanelController {
         let state = AppState.shared
         if !wasShowing { UsageTracker.shared.recordOpen() }
         UsageTracker.shared.update(visible: true, service: state.active)
-        if !wasShowing && !peek && !full && !state.quickBarMode && state.quickBarDue {
-            if state.afterBreak == .newChat {
-                WebManager.shared.newChat(state.active)
-            } else {
-                enterBarMode()
-            }
+        if !wasShowing && !peek && !full && !state.quickBarMode
+            && (state.quickBarDue || (state.barForNewChats && WebManager.shared.isOnNewChat(state.active))) {
+            enterBarMode()
         }
         if !wasShowing { shownAt = Date() }
         if !wasShowing && !state.quickBarMode && state.openAtMouse {
@@ -472,6 +469,23 @@ final class PanelController {
 
     // MARK: Quick bar
 
+    /// New chat from ⌘N, the button or the palette: shrinks to the quick bar when
+    /// that setting is on, otherwise opens an empty chat in the window.
+    func newChat() {
+        let state = AppState.shared
+        guard state.barForNewChats, !state.quickBarMode, panel.isVisible else {
+            WebManager.shared.newChat(state.active)
+            return
+        }
+        state.showHistory = false
+        state.showPalette = false
+        collapsedFrame = nil
+        state.isExpanded = false
+        enterBarMode()
+        panel.makeKeyAndOrderFront(nil)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) { state.focusTick += 1 }
+    }
+
     private func enterBarMode() {
         let state = AppState.shared
         let fullFrame = restingFrame ?? panel.frame
@@ -483,9 +497,14 @@ final class PanelController {
         // Centered in the lower part of the screen the mouse is on, like a command bar.
         let visible = Self.screenUnderMouse().visibleFrame
         let width = min(Self.barWidth, visible.width - 40)
-        let bar = NSRect(x: visible.midX - width / 2,
+        var bar = NSRect(x: visible.midX - width / 2,
                          y: visible.minY + visible.height * 0.1,
                          width: width, height: Self.barHeight)
+        if state.openAtMouse {
+            let mouse = NSEvent.mouseLocation
+            bar.origin.x = min(max(mouse.x - width / 2, visible.minX), visible.maxX - width)
+            bar.origin.y = min(max(mouse.y - Self.barHeight / 2, visible.minY), visible.maxY - Self.barHeight)
+        }
         panel.setFrame(bar, display: false)
         state.quickQuery = ""
         state.quickAttachments = []

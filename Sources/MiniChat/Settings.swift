@@ -113,20 +113,17 @@ struct GeneralSettings: View {
                     Text("1 time").tag(60)
                     Text("2 timer").tag(120)
                 }
-                Picker("Åpne etter pausen", selection: $state.afterBreak) {
-                    Text("Søkelinje").tag(AppState.AfterBreak.quickBar)
-                    Text("Ny samtale").tag(AppState.AfterBreak.newChat)
-                }
-                .disabled(state.idleResetMinutes == 0)
                 Picker("Fullt vindu åpnes ved", selection: $state.expandSide) {
                     Text("Høyre kant").tag(AppState.ExpandSide.right)
                     Text("Venstre kant").tag(AppState.ExpandSide.left)
                     Text("Der det var sist").tag(AppState.ExpandSide.lastPosition)
                 }
-                .disabled(state.idleResetMinutes == 0 || state.afterBreak == .newChat)
-                Text(LocalizedStringKey(state.afterBreak == .newChat
-                     ? "Etter en pause åpner hurtigtasten en ny samtale i det fulle vinduet."
-                     : "Etter en pause åpner hurtigtasten en liten søkelinje for et nytt spørsmål i stedet for den forrige samtalen. ↑ henter tidligere spørsmål, og ⌘Return åpner den forrige samtalen."))
+                .disabled(state.idleResetMinutes == 0)
+                Text("Etter en pause åpner hurtigtasten en liten søkelinje for et nytt spørsmål i stedet for den forrige samtalen. ↑ henter tidligere spørsmål, og ⌘Return åpner den forrige samtalen.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                Toggle("Nye samtaler starter som søkelinje", isOn: $state.barForNewChats)
+                Text("⌘N, knappen for ny samtale og hurtigtasten på en tom samtale viser bare søkelinjen. Vinduet åpnes når du sender.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
                 Toggle("Gjennomsiktig når musen er borte", isOn: $state.dimWhenAway)

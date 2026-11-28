@@ -18,7 +18,7 @@ extension AppState {
         let web = WebManager.shared
         var list: [PaletteCommand] = [
             PaletteCommand(id: "new", title: LF("Ny samtale i %@", active.title), detail: "⌘N", icon: "square.and.pencil") {
-                web.newChat(AppState.shared.active)
+                panel.newChat()
             },
             PaletteCommand(id: "chatgpt", title: L("Bytt til ChatGPT"), detail: "⌘1", icon: "circle.fill", tint: Service.chatgpt.color) {
                 AppState.shared.switchTo(.chatgpt)

@@ -178,9 +178,6 @@
 "Åpne der musepekeren er" = "Open where the mouse pointer is";
 "Kopier markert tekst automatisk" = "Copy selected text automatically";
 "Etter en pause på" = "After a break of";
-"Åpne etter pausen" = "After the break, open";
-"Søkelinje" = "Quick bar";
-"Etter en pause åpner hurtigtasten en ny samtale i det fulle vinduet." = "After a break, the shortcut opens a new chat in the full window.";
 "Gjennomsiktig når musen er borte" = "See-through when the mouse is away";
 "Synlighet" = "Opacity";
 "Bare mens du jobber i en annen app. Vinduet blir helt synlig når du fører musen over det." = "Only while you work in another app. The window becomes fully visible when you move the mouse over it.";
@@ -188,3 +185,5 @@
 "Maks bredde" = "Maximum width";
 "Ingen grense" = "No limit";
 "Holder Claude og ChatGPT i den kompakte visningen. Bredere enn rundt 640 pt bytter Claude til datamaskinvisning med sidepanel." = "Keeps Claude and ChatGPT in their compact layout. Wider than about 640 pt, Claude switches to the desktop layout with a sidebar.";
+"Nye samtaler starter som søkelinje" = "New chats start as the quick bar";
+"⌘N, knappen for ny samtale og hurtigtasten på en tom samtale viser bare søkelinjen. Vinduet åpnes når du sender." = "⌘N, the new chat button and the shortcut on an empty chat show only the quick bar. The window opens when you send.";

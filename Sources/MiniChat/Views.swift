@@ -205,7 +205,7 @@ struct HeaderBar: View {
             ServiceSwitcher(state: state)
             Spacer(minLength: 8)
             HeaderIcon("square.and.pencil", help: "Ny samtale (⌘N)") {
-                WebManager.shared.newChat(state.active)
+                PanelController.shared.newChat()
             }
             HeaderIcon("clock.arrow.circlepath", help: "Nylige samtaler og bokmerker (⌘Y)") {
                 state.showHistory.toggle()

@@ -126,14 +126,10 @@ final class AppState {
         return Date().timeIntervalSince(lastHidden) >= Double(idleResetMinutes) * 60
     }
 
-    /// What the shortcut opens after a break.
-    enum AfterBreak: String, CaseIterable {
-        case quickBar, newChat
-    }
-
-    var afterBreak: AfterBreak =
-        AfterBreak(rawValue: UserDefaults.standard.string(forKey: "afterBreak") ?? "") ?? .quickBar {
-        didSet { UserDefaults.standard.set(afterBreak.rawValue, forKey: "afterBreak") }
+    /// Every new chat starts as the quick bar: on the shortcut when the page is an
+    /// empty chat, and on ⌘N or the new chat button.
+    var barForNewChats: Bool = AppState.flag("barForNewChats", true) {
+        didSet { UserDefaults.standard.set(barForNewChats, forKey: "barForNewChats") }
     }
 
     enum ExpandSide: String, CaseIterable {

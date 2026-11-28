@@ -157,6 +157,11 @@ final class WebManager: NSObject, WKUIDelegate, WKNavigationDelegate, WKScriptMe
 
     // MARK: Quick bar speed-up
 
+    /// True when the service shows an empty new chat.
+    func isOnNewChat(_ service: Service) -> Bool {
+        isFreshChat(webView(for: service), service)
+    }
+
     private func isFreshChat(_ webView: WKWebView, _ service: Service) -> Bool {
         guard let url = webView.url, url.query == nil else { return false }
         switch service {
