@@ -123,6 +123,7 @@ struct GeneralSettings: View {
                     .font(.caption)
                     .foregroundStyle(.secondary)
                 Toggle("Åpne der musepekeren er", isOn: $state.openAtMouse)
+                Toggle("Kopier markert tekst automatisk", isOn: $state.copyOnSelect)
                 Toggle("Animasjoner", isOn: $state.animations)
                 Toggle("Toppen får samme farge som nettsiden", isOn: $state.matchPageColor)
             }

@@ -64,6 +64,31 @@ final class WebManager: NSObject, WKUIDelegate, WKNavigationDelegate, WKScriptMe
     })();
     """#
 
+    /// Copies text you select in the chat to the clipboard, like a terminal.
+    /// Selections inside the input field are left alone.
+    private static let copyOnSelectScript = #"""
+    (() => {
+      if (window.__miniChatCopy) return;
+      window.__miniChatCopy = true;
+      const editable = node => {
+        const el = node && (node.nodeType === 1 ? node : node.parentElement);
+        return !!(el && el.closest('input, textarea, [contenteditable]:not([contenteditable="false"])'));
+      };
+      let last = '';
+      const report = () => {
+        const sel = window.getSelection();
+        if (!sel || sel.isCollapsed) { last = ''; return; }
+        if (editable(sel.anchorNode) || editable(sel.focusNode)) return;
+        const text = sel.toString();
+        if (!text.trim() || text === last) return;
+        last = text;
+        try { window.webkit.messageHandlers.minichatCopy.postMessage(text); } catch (e) {}
+      };
+      document.addEventListener('mouseup', () => setTimeout(report, 0), true);
+      document.addEventListener('keyup', e => { if (e.shiftKey) report(); }, true);
+    })();
+    """#
+
     func webView(for service: Service) -> WKWebView {
         if let existing = views[service] { return existing }
 
@@ -74,6 +99,10 @@ final class WebManager: NSObject, WKUIDelegate, WKNavigationDelegate, WKScriptMe
             WKUserScript(source: Self.watcherScript, injectionTime: .atDocumentEnd, forMainFrameOnly: true)
         )
         configuration.userContentController.add(self, name: "minichat")
+        configuration.userContentController.addUserScript(
+            WKUserScript(source: Self.copyOnSelectScript, injectionTime: .atDocumentEnd, forMainFrameOnly: true)
+        )
+        configuration.userContentController.add(self, name: "minichatCopy")
 
         let webView = WKWebView(frame: .zero, configuration: configuration)
         webView.customUserAgent = Self.userAgent
@@ -361,6 +390,12 @@ final class WebManager: NSObject, WKUIDelegate, WKNavigationDelegate, WKScriptMe
 
     func userContentController(_ userContentController: WKUserContentController,
                                didReceive message: WKScriptMessage) {
+        if message.name == "minichatCopy" {
+            guard AppState.shared.copyOnSelect, let text = message.body as? String, !text.isEmpty else { return }
+            NSPasteboard.general.clearContents()
+            NSPasteboard.general.setString(text, forType: .string)
+            return
+        }
         guard message.name == "minichat",
               let body = message.body as? [String: Any],
               let busy = body["busy"] as? Bool,

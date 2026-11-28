@@ -228,6 +228,10 @@ final class AppState {
     var openAtMouse: Bool = AppState.flag("openAtMouse", false) {
         didSet { UserDefaults.standard.set(openAtMouse, forKey: "openAtMouse") }
     }
+    /// Copy text selected in the chat to the clipboard automatically.
+    var copyOnSelect: Bool = AppState.flag("copyOnSelect", true) {
+        didSet { UserDefaults.standard.set(copyOnSelect, forKey: "copyOnSelect") }
+    }
     var matchPageColor: Bool = AppState.flag("matchPageColor", true) {
         didSet {
             UserDefaults.standard.set(matchPageColor, forKey: "matchPageColor")
