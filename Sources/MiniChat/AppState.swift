@@ -253,10 +253,10 @@ final class AppState {
         didSet { UserDefaults.standard.set(dimOpacity, forKey: "dimOpacity") }
     }
     /// Widest the window may get, in points (0 = no limit). Keeps the sites in their
-    /// compact layout: claude.ai and chatgpt.com switch to the desktop layout around 768.
-    var maxWidth: Int = (UserDefaults.standard.object(forKey: "maxWidth") as? Int) ?? 720 {
+    /// compact layout: claude.ai already shows its sidebar at about 700 pt.
+    var maxWidth: Int = (UserDefaults.standard.object(forKey: "maxPanelWidth") as? Int) ?? 600 {
         didSet {
-            UserDefaults.standard.set(maxWidth, forKey: "maxWidth")
+            UserDefaults.standard.set(maxWidth, forKey: "maxPanelWidth")
             PanelController.shared.applyMaxWidth()
         }
     }

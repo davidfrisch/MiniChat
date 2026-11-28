@@ -187,4 +187,4 @@
 "Fargen på menylinjeikonet viser status" = "Menu bar icon color shows status";
 "Maks bredde" = "Maximum width";
 "Ingen grense" = "No limit";
-"Holder Claude og ChatGPT i den kompakte visningen. Rundt 768 pt bytter de til datamaskinvisning med sidepanel." = "Keeps Claude and ChatGPT in their compact layout. Around 768 pt they switch to the desktop layout with a sidebar.";
+"Holder Claude og ChatGPT i den kompakte visningen. Bredere enn rundt 640 pt bytter Claude til datamaskinvisning med sidepanel." = "Keeps Claude and ChatGPT in their compact layout. Wider than about 640 pt, Claude switches to the desktop layout with a sidebar.";
