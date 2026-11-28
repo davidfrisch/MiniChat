@@ -998,8 +998,10 @@ final class PanelController {
         let fromTop = frame.maxY - mouse.y
         let state = AppState.shared
 
+        // The grip sits at the top center: hovering it shouldn't bring in the top bar.
+        let overGrip = abs(mouse.x - frame.midX) <= 40 && fromTop <= 18
         if !state.headerRevealed {
-            if inside && fromTop <= 10 { state.setHeaderRevealed(true) }
+            if inside && fromTop <= 10 && !overGrip { state.setHeaderRevealed(true) }
         } else if (!inside || fromTop > 60) && !state.showHistory {
             state.setHeaderRevealed(false)
         }
