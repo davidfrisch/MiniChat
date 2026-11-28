@@ -47,6 +47,10 @@ struct RootView: View {
                     ResizeHandle().frame(width: 16, height: 16)
                 }
         }
+        // Always-visible grip for moving the window (double-click resets the size).
+        .overlay(alignment: .top) {
+            Grip().padding(.top, 2)
+        }
         // Focus mode: the top bar slides in over the page when the mouse is at the top edge.
         .overlay(alignment: .top) {
             if state.focusMode && state.headerRevealed {
@@ -534,6 +538,24 @@ struct HeaderIcon: View {
 
 struct DragHandle: NSViewRepresentable {
     func makeNSView(context: Context) -> NSView { DragHandleView() }
+    func updateNSView(_ nsView: NSView, context: Context) {}
+}
+
+/// Small pill at the top center of the window, always there: drag it to move the
+/// window, double-click it to reset the size.
+struct Grip: View {
+    var body: some View {
+        Capsule()
+            .fill(Color.primary.opacity(0.28))
+            .frame(width: 36, height: 5)
+            .frame(width: 60, height: 12)
+            .background(GripBridge())
+            .help(L("Dra for å flytte. Dobbeltklikk for standardstørrelse."))
+    }
+}
+
+struct GripBridge: NSViewRepresentable {
+    func makeNSView(context: Context) -> NSView { GripView() }
     func updateNSView(_ nsView: NSView, context: Context) {}
 }
 

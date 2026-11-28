@@ -232,6 +232,19 @@ final class DragHandleView: NSView {
     }
 }
 
+/// The grip at the top of the window: drag to move, double-click to reset the size.
+final class GripView: NSView {
+    override var mouseDownCanMoveWindow: Bool { true }
+
+    override func mouseDown(with event: NSEvent) {
+        if event.clickCount == 2 {
+            PanelController.shared.resetSize()
+        } else {
+            window?.performDrag(with: event)
+        }
+    }
+}
+
 /// Invisible handle in the bottom-right corner for resizing the window.
 final class ResizeHandleView: NSView {
     private var startFrame = NSRect.zero
@@ -761,6 +774,29 @@ final class PanelController {
                             width: w, height: h)
         }
         animate(to: target)
+    }
+
+    // MARK: Reset size (double-click on the grip)
+
+    static let defaultSize = NSSize(width: 440, height: 640)
+
+    /// Back to the default size, keeping the top edge and the center where they are.
+    func resetSize() {
+        let state = AppState.shared
+        guard !state.quickBarMode else { return }
+        let visible = (panel.screen ?? Self.screenUnderMouse()).visibleFrame
+        let current = panel.frame
+        let width = min(Self.defaultSize.width, Self.maxWidth, visible.width)
+        let height = min(Self.defaultSize.height, visible.height)
+        var frame = NSRect(x: current.midX - width / 2, y: current.maxY - height, width: width, height: height)
+        frame.origin.x = min(max(frame.minX, visible.minX), visible.maxX - width)
+        frame.origin.y = min(max(frame.minY, visible.minY), visible.maxY - height)
+        let wasExpanded = collapsedFrame != nil
+        collapsedFrame = nil
+        state.isExpanded = false
+        animate(to: frame) {
+            if wasExpanded { self.resumeFrameAutosave() }
+        }
     }
 
     // MARK: Expand (⌘E)
