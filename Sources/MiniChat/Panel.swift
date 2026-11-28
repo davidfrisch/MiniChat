@@ -1,13 +1,38 @@
 import AppKit
 import SwiftUI
+import WebKit
 
 /// Floating panel that can take keyboard input without activating the app.
 final class ChatPanel: NSPanel {
     override var canBecomeKey: Bool { true }
     override var canBecomeMain: Bool { true }
 
+    private var retyping = false
+
+    private var firstResponderIsWebView: Bool {
+        var view = firstResponder as? NSView
+        while let current = view {
+            if current is WKWebView { return true }
+            view = current.superview
+        }
+        return false
+    }
+
     // Esc hides the window, wherever focus is.
     override func sendEvent(_ event: NSEvent) {
+        // Quick bar: keys must never reach the hidden page behind the bar. If the page
+        // still has the keyboard, hand it to the bar's text field and retype the key there.
+        if event.type == .keyDown, AppState.shared.quickBarMode, !retyping, firstResponderIsWebView {
+            makeFirstResponder(nil)
+            AppState.shared.focusTick += 1
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) { [weak self] in
+                guard let self else { return }
+                self.retyping = true
+                self.sendEvent(event)
+                self.retyping = false
+            }
+            return
+        }
         // Quick bar: Tab switches service, ⌘Return opens the previous chat.
         if event.type == .keyDown, AppState.shared.quickBarMode {
             let flags = event.modifierFlags.intersection(.deviceIndependentFlagsMask)
@@ -510,6 +535,7 @@ final class PanelController {
         state.quickAttachments = []
         state.resetPromptNavigation()
         state.quickBarMode = true
+        panel.makeFirstResponder(nil) // take the keyboard away from the hidden page
         // Open empty chats in the background while you type, so Return is instant.
         WebManager.shared.prewarmNewChat()
     }
