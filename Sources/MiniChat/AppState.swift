@@ -224,6 +224,10 @@ final class AppState {
     var animations: Bool = AppState.flag("animations", true) {
         didSet { UserDefaults.standard.set(animations, forKey: "animations") }
     }
+    /// Open the window centered on the mouse pointer instead of where it was last.
+    var openAtMouse: Bool = AppState.flag("openAtMouse", false) {
+        didSet { UserDefaults.standard.set(openAtMouse, forKey: "openAtMouse") }
+    }
     var matchPageColor: Bool = AppState.flag("matchPageColor", true) {
         didSet {
             UserDefaults.standard.set(matchPageColor, forKey: "matchPageColor")

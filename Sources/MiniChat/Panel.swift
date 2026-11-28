@@ -363,6 +363,9 @@ final class PanelController {
         if !wasShowing && !peek && !full && !state.quickBarMode && state.quickBarDue {
             enterBarMode()
         }
+        if !wasShowing && !state.quickBarMode && state.openAtMouse {
+            moveUnderMouse()
+        }
         generation += 1
         let current = generation
         let service = AppState.shared.active
@@ -417,6 +420,22 @@ final class PanelController {
                 if !peek { WebManager.shared.focusInput(service) }
                 WebManager.shared.refreshTheme(service)
             }
+        }
+    }
+
+    /// Centers the window on the mouse pointer, kept inside the screen it is on.
+    private func moveUnderMouse() {
+        let mouse = NSEvent.mouseLocation
+        let visible = Self.screenUnderMouse().visibleFrame
+        var frame = restingFrame ?? panel.frame
+        frame.size.width = min(frame.width, visible.width)
+        frame.size.height = min(frame.height, visible.height)
+        frame.origin.x = min(max(mouse.x - frame.width / 2, visible.minX), visible.maxX - frame.width)
+        frame.origin.y = min(max(mouse.y - frame.height / 2, visible.minY), visible.maxY - frame.height)
+        if restingFrame != nil {
+            restingFrame = frame
+        } else {
+            panel.setFrame(frame, display: false)
         }
     }
 

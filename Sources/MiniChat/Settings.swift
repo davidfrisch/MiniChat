@@ -122,6 +122,7 @@ struct GeneralSettings: View {
                 Text("Etter en pause åpner hurtigtasten en liten søkelinje for et nytt spørsmål i stedet for den forrige samtalen. ↑ henter tidligere spørsmål, og ⌘Return åpner den forrige samtalen.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
+                Toggle("Åpne der musepekeren er", isOn: $state.openAtMouse)
                 Toggle("Animasjoner", isOn: $state.animations)
                 Toggle("Toppen får samme farge som nettsiden", isOn: $state.matchPageColor)
             }
