@@ -17,21 +17,35 @@ struct MiniChatApp: App {
     }
 }
 
-/// Menu bar icon: pulses while an answer is being written and shows a checkmark
-/// when an answer finished while the window was hidden.
+/// Menu bar icon: the ⌥ symbol. Without animation, its color shows the state:
+/// orange while an answer is being written, green when an answer finished while
+/// the window was hidden, and the normal menu bar color otherwise.
 @MainActor
 struct MenuBarIcon: View {
     let state: AppState
 
+    private static let idle = makeImage(color: nil)
+    private static let writing = makeImage(color: NSColor(srgbRed: 0.94, green: 0.64, blue: 0.23, alpha: 1))
+    private static let done = makeImage(color: NSColor(srgbRed: 0.27, green: 0.72, blue: 0.47, alpha: 1))
+
     var body: some View {
-        Image(systemName: symbol)
+        Image(nsImage: image)
     }
 
-    private var symbol: String {
-        guard state.menuPulse else { return "bubble.left.and.bubble.right" }
-        if state.anyBusy { return state.pulse ? "ellipsis.bubble.fill" : "ellipsis.bubble" }
-        if state.unseenCount > 0 { return "checkmark.bubble.fill" }
-        return "bubble.left.and.bubble.right"
+    private var image: NSImage {
+        guard state.menuPulse else { return Self.idle }
+        if state.anyBusy { return Self.writing }
+        if state.unseenCount > 0 { return Self.done }
+        return Self.idle
+    }
+
+    private static func makeImage(color: NSColor?) -> NSImage {
+        let base = NSImage(systemSymbolName: "option", accessibilityDescription: "Mini Chat") ?? NSImage()
+        var config = NSImage.SymbolConfiguration(pointSize: 14, weight: .semibold)
+        if let color { config = config.applying(NSImage.SymbolConfiguration(paletteColors: [color])) }
+        let image = base.withSymbolConfiguration(config) ?? base
+        image.isTemplate = color == nil // the plain icon follows light and dark menu bars
+        return image
     }
 }
 

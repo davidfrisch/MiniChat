@@ -182,7 +182,7 @@ struct NotificationSettings: View {
             }
 
             Section("Mens et svar skrives") {
-                Toggle("Pulserende ikon i menylinjen", isOn: $state.menuPulse)
+                Toggle("Fargen på menylinjeikonet viser status", isOn: $state.menuPulse)
                 Toggle("Vis tidtaker i bryteren", isOn: $state.showTimer)
             }
 
