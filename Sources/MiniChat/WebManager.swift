@@ -298,7 +298,11 @@ final class WebManager: NSObject, WKUIDelegate, WKNavigationDelegate, WKScriptMe
     """#
 
     private func sendPendingPrompt(_ prompt: String, in service: Service, waitFirst: Bool = true) {
-        webView(for: service).callAsyncJavaScript(
+        // The page can only type into its input while it has the keyboard
+        // (the quick bar takes the keyboard away from it).
+        let webView = webView(for: service)
+        webView.window?.makeFirstResponder(webView)
+        webView.callAsyncJavaScript(
             Self.sendPromptScript, arguments: ["text": prompt, "waitFirst": waitFirst], in: nil, in: .page
         ) { result in
             if case .failure(let error) = result {
