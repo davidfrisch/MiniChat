@@ -126,6 +126,16 @@ final class AppState {
         return Date().timeIntervalSince(lastHidden) >= Double(idleResetMinutes) * 60
     }
 
+    /// What the shortcut opens after a break.
+    enum AfterBreak: String, CaseIterable {
+        case quickBar, newChat
+    }
+
+    var afterBreak: AfterBreak =
+        AfterBreak(rawValue: UserDefaults.standard.string(forKey: "afterBreak") ?? "") ?? .quickBar {
+        didSet { UserDefaults.standard.set(afterBreak.rawValue, forKey: "afterBreak") }
+    }
+
     enum ExpandSide: String, CaseIterable {
         case right, left, lastPosition
     }
@@ -231,6 +241,16 @@ final class AppState {
     /// Copy text selected in the chat to the clipboard automatically.
     var copyOnSelect: Bool = AppState.flag("copyOnSelect", true) {
         didSet { UserDefaults.standard.set(copyOnSelect, forKey: "copyOnSelect") }
+    }
+    /// Make the window see-through while you work in another app and the mouse is away.
+    var dimWhenAway: Bool = AppState.flag("dimWhenAway", false) {
+        didSet {
+            UserDefaults.standard.set(dimWhenAway, forKey: "dimWhenAway")
+            PanelController.shared.updateHoverTracking()
+        }
+    }
+    var dimOpacity: Double = (UserDefaults.standard.object(forKey: "dimOpacity") as? Double) ?? 0.5 {
+        didSet { UserDefaults.standard.set(dimOpacity, forKey: "dimOpacity") }
     }
     var matchPageColor: Bool = AppState.flag("matchPageColor", true) {
         didSet {

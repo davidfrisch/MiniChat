@@ -177,3 +177,10 @@
 "Åpne vinduet med nylige samtaler" = "Open the window with recent chats";
 "Åpne der musepekeren er" = "Open where the mouse pointer is";
 "Kopier markert tekst automatisk" = "Copy selected text automatically";
+"Etter en pause på" = "After a break of";
+"Åpne etter pausen" = "After the break, open";
+"Søkelinje" = "Quick bar";
+"Etter en pause åpner hurtigtasten en ny samtale i det fulle vinduet." = "After a break, the shortcut opens a new chat in the full window.";
+"Gjennomsiktig når musen er borte" = "See-through when the mouse is away";
+"Synlighet" = "Opacity";
+"Bare mens du jobber i en annen app. Vinduet blir helt synlig når du fører musen over det." = "Only while you work in another app. The window becomes fully visible when you move the mouse over it.";

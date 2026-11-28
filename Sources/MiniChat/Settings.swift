@@ -106,20 +106,38 @@ struct GeneralSettings: View {
                     get: { state.focusMode },
                     set: { if $0 != state.focusMode { state.toggleFocusMode() } }
                 ))
-                Picker("Søkelinje etter pause", selection: $state.idleResetMinutes) {
+                Picker("Etter en pause på", selection: $state.idleResetMinutes) {
                     Text("Av").tag(0)
                     Text("15 min").tag(15)
                     Text("30 min").tag(30)
                     Text("1 time").tag(60)
                     Text("2 timer").tag(120)
                 }
+                Picker("Åpne etter pausen", selection: $state.afterBreak) {
+                    Text("Søkelinje").tag(AppState.AfterBreak.quickBar)
+                    Text("Ny samtale").tag(AppState.AfterBreak.newChat)
+                }
+                .disabled(state.idleResetMinutes == 0)
                 Picker("Fullt vindu åpnes ved", selection: $state.expandSide) {
                     Text("Høyre kant").tag(AppState.ExpandSide.right)
                     Text("Venstre kant").tag(AppState.ExpandSide.left)
                     Text("Der det var sist").tag(AppState.ExpandSide.lastPosition)
                 }
-                .disabled(state.idleResetMinutes == 0)
-                Text("Etter en pause åpner hurtigtasten en liten søkelinje for et nytt spørsmål i stedet for den forrige samtalen. ↑ henter tidligere spørsmål, og ⌘Return åpner den forrige samtalen.")
+                .disabled(state.idleResetMinutes == 0 || state.afterBreak == .newChat)
+                Text(LocalizedStringKey(state.afterBreak == .newChat
+                     ? "Etter en pause åpner hurtigtasten en ny samtale i det fulle vinduet."
+                     : "Etter en pause åpner hurtigtasten en liten søkelinje for et nytt spørsmål i stedet for den forrige samtalen. ↑ henter tidligere spørsmål, og ⌘Return åpner den forrige samtalen."))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                Toggle("Gjennomsiktig når musen er borte", isOn: $state.dimWhenAway)
+                Picker("Synlighet", selection: $state.dimOpacity) {
+                    Text("30 %").tag(0.3)
+                    Text("50 %").tag(0.5)
+                    Text("70 %").tag(0.7)
+                    Text("85 %").tag(0.85)
+                }
+                .disabled(!state.dimWhenAway)
+                Text("Bare mens du jobber i en annen app. Vinduet blir helt synlig når du fører musen over det.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
                 Toggle("Åpne der musepekeren er", isOn: $state.openAtMouse)

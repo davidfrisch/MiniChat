@@ -263,6 +263,8 @@ final class PanelController {
         return NSRect(x: x, y: visible.maxY - margin - height, width: width, height: height)
     }
     private var hoverTimer: Timer?
+    private var dimTimer: Timer?
+    private var shownAt = Date.distantPast
 
     var isShowing: Bool { panel.isVisible && panel.alphaValue > 0.5 }
 
@@ -361,8 +363,13 @@ final class PanelController {
         if !wasShowing { UsageTracker.shared.recordOpen() }
         UsageTracker.shared.update(visible: true, service: state.active)
         if !wasShowing && !peek && !full && !state.quickBarMode && state.quickBarDue {
-            enterBarMode()
+            if state.afterBreak == .newChat {
+                WebManager.shared.newChat(state.active)
+            } else {
+                enterBarMode()
+            }
         }
+        if !wasShowing { shownAt = Date() }
         if !wasShowing && !state.quickBarMode && state.openAtMouse {
             moveUnderMouse()
         }
@@ -859,6 +866,7 @@ final class PanelController {
     // MARK: Focus mode: reveal the top bar when the mouse is at the top edge
 
     func updateHoverTracking() {
+        updateDimTracking()
         let needed = AppState.shared.focusMode && panel.isVisible
         if needed, hoverTimer == nil {
             hoverTimer = Timer.scheduledTimer(withTimeInterval: 0.08, repeats: true) { _ in
@@ -886,6 +894,44 @@ final class PanelController {
             if inside && fromTop <= 10 { state.setHeaderRevealed(true) }
         } else if (!inside || fromTop > 60) && !state.showHistory {
             state.setHeaderRevealed(false)
+        }
+    }
+
+    // MARK: See-through when the mouse is away
+
+    private func updateDimTracking() {
+        let needed = AppState.shared.dimWhenAway && panel.isVisible
+        if needed, dimTimer == nil {
+            dimTimer = Timer.scheduledTimer(withTimeInterval: 0.15, repeats: true) { _ in
+                MainActor.assumeIsolated { PanelController.shared.checkDim() }
+            }
+        } else if !needed {
+            dimTimer?.invalidate()
+            dimTimer = nil
+            setDimmed(false)
+        }
+    }
+
+    /// Dims only while another app has the keyboard and the mouse is outside the window.
+    private func checkDim() {
+        let state = AppState.shared
+        guard state.dimWhenAway, panel.isVisible else {
+            updateDimTracking()
+            return
+        }
+        let mouseInside = panel.frame.insetBy(dx: -4, dy: -4).contains(NSEvent.mouseLocation)
+        let dim = !panel.isKeyWindow && !mouseInside && !state.quickBarMode
+            && Date().timeIntervalSince(shownAt) > 1.5
+        setDimmed(dim)
+    }
+
+    private func setDimmed(_ dim: Bool) {
+        guard let content = panel.contentView else { return }
+        let target = dim ? CGFloat(AppState.shared.dimOpacity) : 1
+        guard abs(content.alphaValue - target) > 0.01 else { return }
+        NSAnimationContext.runAnimationGroup { context in
+            context.duration = 0.2
+            content.animator().alphaValue = target
         }
     }
 }
