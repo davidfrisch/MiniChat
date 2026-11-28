@@ -252,6 +252,14 @@ final class AppState {
     var dimOpacity: Double = (UserDefaults.standard.object(forKey: "dimOpacity") as? Double) ?? 0.5 {
         didSet { UserDefaults.standard.set(dimOpacity, forKey: "dimOpacity") }
     }
+    /// Widest the window may get, in points (0 = no limit). Keeps the sites in their
+    /// compact layout: claude.ai and chatgpt.com switch to the desktop layout around 768.
+    var maxWidth: Int = (UserDefaults.standard.object(forKey: "maxWidth") as? Int) ?? 720 {
+        didSet {
+            UserDefaults.standard.set(maxWidth, forKey: "maxWidth")
+            PanelController.shared.applyMaxWidth()
+        }
+    }
     var matchPageColor: Bool = AppState.flag("matchPageColor", true) {
         didSet {
             UserDefaults.standard.set(matchPageColor, forKey: "matchPageColor")

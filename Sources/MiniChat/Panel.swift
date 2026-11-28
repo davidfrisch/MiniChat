@@ -220,7 +220,8 @@ final class ResizeHandleView: NSView {
     override func mouseDragged(with event: NSEvent) {
         guard let window else { return }
         let point = NSEvent.mouseLocation
-        let width = max(window.minSize.width, startFrame.width + (point.x - startPoint.x))
+        let width = min(window.maxSize.width,
+                        max(window.minSize.width, startFrame.width + (point.x - startPoint.x)))
         let height = max(window.minSize.height, startFrame.height - (point.y - startPoint.y))
         let frame = NSRect(x: startFrame.minX, y: startFrame.maxY - height, width: width, height: height)
         window.setFrame(frame, display: true)
@@ -322,7 +323,30 @@ final class PanelController {
             panel.center()
         }
         panel.setFrameAutosaveName("MiniChatPanel")
+        Self.limitWidth(of: panel)
         return panel
+    }
+
+    /// The widest the full window may get (see AppState.maxWidth).
+    static var maxWidth: CGFloat {
+        let limit = AppState.shared.maxWidth
+        return limit > 0 ? CGFloat(limit) : .greatestFiniteMagnitude
+    }
+
+    private static func limitWidth(of panel: NSPanel) {
+        panel.maxSize = NSSize(width: maxWidth, height: .greatestFiniteMagnitude)
+        if panel.frame.width > maxWidth {
+            var frame = panel.frame
+            frame.origin.x += (frame.width - maxWidth) / 2
+            frame.size.width = maxWidth
+            panel.setFrame(frame, display: true)
+        }
+    }
+
+    /// Applies a new width limit right away (not to the quick bar, which has its own size).
+    func applyMaxWidth() {
+        guard !AppState.shared.quickBarMode else { return }
+        Self.limitWidth(of: panel)
     }
 
     private static func roundedMask(radius: CGFloat) -> NSImage {
@@ -455,6 +479,7 @@ final class PanelController {
         barFullFrame = fullFrame
         panel.setFrameAutosaveName("")
         panel.minSize = NSSize(width: 300, height: 50)
+        panel.maxSize = NSSize(width: CGFloat.greatestFiniteMagnitude, height: .greatestFiniteMagnitude)
         // Centered in the lower part of the screen the mouse is on, like a command bar.
         let visible = Self.screenUnderMouse().visibleFrame
         let width = min(Self.barWidth, visible.width - 40)
@@ -555,6 +580,7 @@ final class PanelController {
         state.resetPromptNavigation()
 
         panel.minSize = Self.normalMinSize
+        panel.maxSize = NSSize(width: Self.maxWidth, height: .greatestFiniteMagnitude)
         let target = expandedFrame(size: fullFrame.size) ?? fullFrame
         morphBar(into: target)
 
@@ -583,6 +609,7 @@ final class PanelController {
         state.quickAttachments = []
         WebManager.shared.undoPrewarm()
         panel.minSize = Self.normalMinSize
+        panel.maxSize = NSSize(width: Self.maxWidth, height: .greatestFiniteMagnitude)
         if let fullFrame = barFullFrame { panel.setFrame(fullFrame, display: false) }
         barFullFrame = nil
         if collapsedFrame == nil { resumeFrameAutosave() }
@@ -709,7 +736,7 @@ final class PanelController {
         let current = panel.frame
         let visible = screen.visibleFrame
         let margin: CGFloat = 20
-        let width = min(max(current.width, 900), visible.width - margin * 2)
+        let width = min(max(current.width, 900), visible.width - margin * 2, Self.maxWidth)
         let height = min(max(current.height, visible.height * 0.85), visible.height - margin * 2)
         var x = current.midX - width / 2
         var y = current.maxY - height // keep the top edge where it is

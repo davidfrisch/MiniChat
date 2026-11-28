@@ -142,6 +142,14 @@ struct GeneralSettings: View {
                     .foregroundStyle(.secondary)
                 Toggle("Åpne der musepekeren er", isOn: $state.openAtMouse)
                 Toggle("Kopier markert tekst automatisk", isOn: $state.copyOnSelect)
+                Picker("Maks bredde", selection: $state.maxWidth) {
+                    Text("640 pt").tag(640)
+                    Text("720 pt").tag(720)
+                    Text("Ingen grense").tag(0)
+                }
+                Text("Holder Claude og ChatGPT i den kompakte visningen. Rundt 768 pt bytter de til datamaskinvisning med sidepanel.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
                 Toggle("Animasjoner", isOn: $state.animations)
                 Toggle("Toppen får samme farge som nettsiden", isOn: $state.matchPageColor)
             }
