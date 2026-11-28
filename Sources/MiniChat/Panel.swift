@@ -429,8 +429,12 @@ final class PanelController {
             enterBarMode()
         }
         if !wasShowing { shownAt = Date() }
-        if !wasShowing && !state.quickBarMode && state.openAtMouse {
-            moveUnderMouse()
+        if !wasShowing && !state.quickBarMode {
+            if state.openAtMouse {
+                moveUnderMouse()
+            } else {
+                moveToMouseScreen()
+            }
         }
         generation += 1
         let current = generation
@@ -486,6 +490,31 @@ final class PanelController {
                 if !peek { WebManager.shared.focusInput(service) }
                 WebManager.shared.refreshTheme(service)
             }
+        }
+    }
+
+    /// If the window was last on another screen, brings it to the screen the mouse is on,
+    /// at the same relative spot. Otherwise the shortcut seems to do nothing.
+    private func moveToMouseScreen() {
+        let target = Self.screenUnderMouse()
+        var frame = restingFrame ?? panel.frame
+        let source = NSScreen.screens.max { a, b in
+            a.frame.intersection(frame).area < b.frame.intersection(frame).area
+        }
+        guard let source, source != target else { return }
+        let from = source.visibleFrame, to = target.visibleFrame
+        frame.size.width = min(frame.width, to.width)
+        frame.size.height = min(frame.height, to.height)
+        let rx = (frame.midX - from.minX) / max(from.width, 1)
+        let ry = (frame.maxY - from.minY) / max(from.height, 1)
+        frame.origin.x = to.minX + rx * to.width - frame.width / 2
+        frame.origin.y = to.minY + ry * to.height - frame.height
+        frame.origin.x = min(max(frame.minX, to.minX), to.maxX - frame.width)
+        frame.origin.y = min(max(frame.minY, to.minY), to.maxY - frame.height)
+        if restingFrame != nil {
+            restingFrame = frame
+        } else {
+            panel.setFrame(frame, display: false)
         }
     }
 
@@ -1044,4 +1073,8 @@ final class PanelController {
             content.animator().alphaValue = target
         }
     }
+}
+
+private extension NSRect {
+    var area: CGFloat { isNull ? 0 : width * height }
 }
