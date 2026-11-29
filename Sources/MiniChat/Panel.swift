@@ -9,6 +9,24 @@ final class ChatPanel: NSPanel {
 
     private var retyping = false
 
+    // Quick bar: the hidden page loading a new chat behind the bar may try to take
+    // the keyboard (claude.ai focuses its input on load). Keep it in the bar.
+    override func makeFirstResponder(_ responder: NSResponder?) -> Bool {
+        if AppState.shared.quickBarMode, let view = responder as? NSView, Self.isInWebView(view) {
+            return false
+        }
+        return super.makeFirstResponder(responder)
+    }
+
+    private static func isInWebView(_ view: NSView) -> Bool {
+        var current: NSView? = view
+        while let next = current {
+            if next is WKWebView { return true }
+            current = next.superview
+        }
+        return false
+    }
+
     private var firstResponderIsWebView: Bool {
         var view = firstResponder as? NSView
         while let current = view {
