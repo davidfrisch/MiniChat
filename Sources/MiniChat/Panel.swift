@@ -27,6 +27,11 @@ final class ChatPanel: NSPanel {
             AppState.shared.focusTick += 1
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) { [weak self] in
                 guard let self else { return }
+                // Focusing the field selects all its text: put the cursor back at the
+                // end, or the retyped key would replace what was already typed.
+                if let editor = self.firstResponder as? NSTextView {
+                    editor.setSelectedRange(NSRange(location: (editor.string as NSString).length, length: 0))
+                }
                 self.retyping = true
                 self.sendEvent(event)
                 self.retyping = false
