@@ -548,8 +548,10 @@ struct Grip: View {
         Capsule()
             .fill(Color.primary.opacity(0.28))
             .frame(width: 36, height: 5)
-            .frame(width: 60, height: 12)
-            .background(GripBridge())
+            .frame(width: 80, height: 16)
+            // On top, so every click in the area reaches the drag handler
+            // (clicks on the capsule itself were caught by SwiftUI before).
+            .overlay(GripBridge())
             .help(L("Dra for å flytte. Dobbeltklikk for standardstørrelse."))
     }
 }

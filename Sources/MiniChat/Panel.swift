@@ -245,6 +245,8 @@ final class DropEffectView: NSVisualEffectView {
 /// Drag this to move the window (used as the top bar background).
 final class DragHandleView: NSView {
     override var mouseDownCanMoveWindow: Bool { true }
+    // Drag on the first click, even when the window doesn't have the keyboard yet.
+    override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
 
     override func mouseDown(with event: NSEvent) {
         if event.clickCount == 2 {
