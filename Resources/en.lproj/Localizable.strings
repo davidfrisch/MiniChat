@@ -188,3 +188,6 @@
 "Nye samtaler starter som søkelinje" = "New chats start as the quick bar";
 "⌘N, knappen for ny samtale og hurtigtasten på en tom samtale viser bare søkelinjen. Vinduet åpnes når du sender." = "⌘N, the new chat button and the shortcut on an empty chat show only the quick bar. The window opens when you send.";
 "Dra for å flytte. Dobbeltklikk for standardstørrelse." = "Drag to move. Double-click to reset the size.";
+
+"Kopier uten skrifttype og farger" = "Copy without fonts and colors";
+"Fet skrift, lister og lenker beholdes, men teksten limes inn med skriften i appen du limer inn i (Spark, Mail …)." = "Bold, lists and links are kept, but the text pastes in the font of the app you paste into (Spark, Mail…).";

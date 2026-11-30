@@ -82,7 +82,9 @@ final class WebManager: NSObject, WKUIDelegate, WKNavigationDelegate, WKScriptMe
         const text = sel.toString();
         if (!text.trim() || text === last) return;
         last = text;
-        try { window.webkit.messageHandlers.minichatCopy.postMessage(text); } catch (e) {}
+        const box = document.createElement('div');
+        for (let i = 0; i < sel.rangeCount; i++) box.appendChild(sel.getRangeAt(i).cloneContents());
+        try { window.webkit.messageHandlers.minichatCopy.postMessage({ text, html: box.innerHTML }); } catch (e) {}
       };
       document.addEventListener('mouseup', () => setTimeout(report, 0), true);
       document.addEventListener('keyup', e => { if (e.shiftKey) report(); }, true);
@@ -400,9 +402,10 @@ final class WebManager: NSObject, WKUIDelegate, WKNavigationDelegate, WKScriptMe
     func userContentController(_ userContentController: WKUserContentController,
                                didReceive message: WKScriptMessage) {
         if message.name == "minichatCopy" {
-            guard AppState.shared.copyOnSelect, let text = message.body as? String, !text.isEmpty else { return }
-            NSPasteboard.general.clearContents()
-            NSPasteboard.general.setString(text, forType: .string)
+            guard AppState.shared.copyOnSelect,
+                  let body = message.body as? [String: Any],
+                  let text = body["text"] as? String, !text.isEmpty else { return }
+            CleanClipboard.write(text: text, html: body["html"] as? String)
             return
         }
         guard message.name == "minichat",

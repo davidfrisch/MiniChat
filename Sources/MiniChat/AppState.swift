@@ -238,6 +238,11 @@ final class AppState {
     var copyOnSelect: Bool = AppState.flag("copyOnSelect", true) {
         didSet { UserDefaults.standard.set(copyOnSelect, forKey: "copyOnSelect") }
     }
+
+    /// Copied text drops the page's fonts and colors, so it pastes in the target app's style.
+    var neutralCopy: Bool = AppState.flag("neutralCopy", true) {
+        didSet { UserDefaults.standard.set(neutralCopy, forKey: "neutralCopy") }
+    }
     /// Make the window see-through while you work in another app and the mouse is away.
     var dimWhenAway: Bool = AppState.flag("dimWhenAway", false) {
         didSet {

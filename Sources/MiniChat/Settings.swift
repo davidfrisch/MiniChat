@@ -139,6 +139,10 @@ struct GeneralSettings: View {
                     .foregroundStyle(.secondary)
                 Toggle("Åpne der musepekeren er", isOn: $state.openAtMouse)
                 Toggle("Kopier markert tekst automatisk", isOn: $state.copyOnSelect)
+                Toggle("Kopier uten skrifttype og farger", isOn: $state.neutralCopy)
+                Text("Fet skrift, lister og lenker beholdes, men teksten limes inn med skriften i appen du limer inn i (Spark, Mail …).")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
                 Picker("Maks bredde", selection: $state.maxWidth) {
                     Text("480 pt").tag(480)
                     Text("540 pt").tag(540)

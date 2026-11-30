@@ -38,6 +38,13 @@ final class ChatPanel: NSPanel {
 
     // Esc hides the window, wherever focus is.
     override func sendEvent(_ event: NSEvent) {
+        // ⌘C or a click on a copy button: clean the fonts out of what gets copied.
+        if event.type == .leftMouseUp
+            || (event.type == .keyDown
+                && event.modifierFlags.intersection(.deviceIndependentFlagsMask) == .command
+                && event.charactersIgnoringModifiers == "c") {
+            CleanClipboard.cleanSoon(after: NSPasteboard.general.changeCount)
+        }
         // Quick bar: keys must never reach the hidden page behind the bar. If the page
         // still has the keyboard, hand it to the bar's text field and retype the key there.
         if event.type == .keyDown, AppState.shared.quickBarMode, !retyping, firstResponderIsWebView {
