@@ -191,3 +191,6 @@
 
 "Kopier uten skrifttype og farger" = "Copy without fonts and colors";
 "Fet skrift, lister og lenker beholdes, men teksten limes inn med skriften i appen du limer inn i (Spark, Mail …)." = "Bold, lists and links are kept, but the text pastes in the font of the app you paste into (Spark, Mail…).";
+"Claude-modell for nye samtaler" = "Claude model for new chats";
+"Samme som på claude.ai" = "Same as on claude.ai";
+"Gjelder bare samtaler startet i Mini Chat. Skriv /opus, /sonnet eller /quick foran spørsmålet for å bytte for én samtale." = "Only for chats started in Mini Chat. Type /opus, /sonnet or /quick before the question to switch for one chat.";

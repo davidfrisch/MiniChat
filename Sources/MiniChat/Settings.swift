@@ -137,6 +137,15 @@ struct GeneralSettings: View {
                 Text("Bare mens du jobber i en annen app. Vinduet blir helt synlig når du fører musen over det.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
+                Picker("Claude-modell for nye samtaler", selection: $state.claudeModel) {
+                    Text("Haiku 5.5").tag("claude-haiku-5-5")
+                    Text("Sonnet 5.5").tag("claude-sonnet-5-5")
+                    Text("Opus 5.5").tag("claude-opus-5-5")
+                    Text("Samme som på claude.ai").tag("")
+                }
+                Text("Gjelder bare samtaler startet i Mini Chat. Skriv /opus, /sonnet eller /quick foran spørsmålet for å bytte for én samtale.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
                 Toggle("Åpne der musepekeren er", isOn: $state.openAtMouse)
                 Toggle("Kopier markert tekst automatisk", isOn: $state.copyOnSelect)
                 Toggle("Kopier uten skrifttype og farger", isOn: $state.neutralCopy)

@@ -23,11 +23,25 @@ enum Service: String, CaseIterable, Identifiable, Codable {
         }
     }
 
-    /// URL for a new, empty chat.
-    var homeURL: URL {
+    /// URL for a new, empty chat (Claude: on the model chosen in Settings).
+    var homeURL: URL { newChatURL(model: defaultModel) }
+
+    /// Model for new Claude chats; empty means claude.ai's own default.
+    var defaultModel: String? {
+        guard self == .claude else { return nil }
+        let model = UserDefaults.standard.string(forKey: "claudeModel") ?? "claude-haiku-5-5"
+        return model.isEmpty ? nil : model
+    }
+
+    /// claude.ai picks the model from ?model= for that chat only, without changing
+    /// the default model of your account.
+    func newChatURL(model: String?) -> URL {
         switch self {
         case .chatgpt: return URL(string: "https://chatgpt.com/")!
-        case .claude: return URL(string: "https://claude.ai/new")!
+        case .claude:
+            var components = URLComponents(string: "https://claude.ai/new")!
+            if let model { components.queryItems = [URLQueryItem(name: "model", value: model)] }
+            return components.url!
         }
     }
 }
@@ -237,6 +251,11 @@ final class AppState {
     /// Copy text selected in the chat to the clipboard automatically.
     var copyOnSelect: Bool = AppState.flag("copyOnSelect", true) {
         didSet { UserDefaults.standard.set(copyOnSelect, forKey: "copyOnSelect") }
+    }
+
+    /// Model for new Claude chats ("" = the one claude.ai would pick).
+    var claudeModel: String = UserDefaults.standard.string(forKey: "claudeModel") ?? "claude-haiku-5-5" {
+        didSet { UserDefaults.standard.set(claudeModel, forKey: "claudeModel") }
     }
 
     /// Copied text drops the page's fonts and colors, so it pastes in the target app's style.

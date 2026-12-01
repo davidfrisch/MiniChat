@@ -147,11 +147,12 @@ final class WebManager: NSObject, WKUIDelegate, WKNavigationDelegate, WKScriptMe
     /// With attachments, the URL trick is skipped (it would send before the files are
     /// added): the files are pasted into the input first, then the text is typed and sent.
     func startChat(_ prompt: String, files: [URL] = [], in service: Service, model: String? = nil) {
-        var items: [URLQueryItem] = []
-        if files.isEmpty, !prompt.isEmpty { items.append(URLQueryItem(name: "q", value: prompt)) }
-        if let model { items.append(URLQueryItem(name: "model", value: model)) }
-        var components = URLComponents(url: service.homeURL, resolvingAgainstBaseURL: false)
-        if !items.isEmpty { components?.queryItems = items }
+        var components = URLComponents(url: service.newChatURL(model: model ?? service.defaultModel),
+                                       resolvingAgainstBaseURL: false)
+        if files.isEmpty, !prompt.isEmpty {
+            let existing = components?.queryItems ?? []
+            components?.queryItems = existing + [URLQueryItem(name: "q", value: prompt)]
+        }
         let url = components?.url ?? service.homeURL
         pendingPrompts[service] = PendingPrompt(text: prompt, files: files, viaURL: files.isEmpty && !prompt.isEmpty)
         webView(for: service).load(URLRequest(url: url))
@@ -165,7 +166,11 @@ final class WebManager: NSObject, WKUIDelegate, WKNavigationDelegate, WKScriptMe
     }
 
     private func isFreshChat(_ webView: WKWebView, _ service: Service) -> Bool {
-        guard let url = webView.url, url.query == nil else { return false }
+        guard let url = webView.url else { return false }
+        // Only ?model= is allowed in the address, and it must be the model chosen in Settings.
+        let items = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems ?? []
+        guard items.allSatisfy({ $0.name == "model" }),
+              items.first?.value == service.defaultModel else { return false }
         switch service {
         case .chatgpt: return url.host?.hasSuffix("chatgpt.com") == true && (url.path.isEmpty || url.path == "/")
         case .claude: return url.host?.hasSuffix("claude.ai") == true && url.path == "/new"
@@ -204,29 +209,27 @@ final class WebManager: NSObject, WKUIDelegate, WKNavigationDelegate, WKScriptMe
 
     /// Return with a question: sends it in the chat that is already open and empty,
     /// instead of loading a new page first.
-    /// Fast model used by "/quick" (claude.ai picks it from ?model= for that chat only,
-    /// without changing your default model).
-    static let quickModel = "claude-haiku-5-5"
-
-    /// "/quick question" or "/q question": returns the question without the command.
-    static func stripQuickCommand(_ prompt: String) -> String? {
-        guard let range = prompt.range(of: "^/(quick|q)(\\s+|$)", options: [.regularExpression, .caseInsensitive])
-        else { return nil }
-        return String(prompt[range.upperBound...])
+    /// "/quick question", "/sonnet question", "/opus question": the model to use
+    /// for this one chat, and the question without the command.
+    static func modelCommand(in prompt: String) -> (model: String, question: String)? {
+        let models = ["quick": "claude-haiku-5-5", "q": "claude-haiku-5-5", "haiku": "claude-haiku-5-5",
+                      "sonnet": "claude-sonnet-5-5", "opus": "claude-opus-5-5"]
+        guard let range = prompt.range(of: "^/[a-zA-Z]+(\\s+|$)", options: .regularExpression) else { return nil }
+        let word = prompt[range].dropFirst().trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        guard let model = models[word] else { return nil }
+        return (model, String(prompt[range.upperBound...]))
     }
 
     func sendFromBar(_ prompt: String, files: [URL], in service: Service) {
         restore(except: service)
-        if let question = Self.stripQuickCommand(prompt) {
-            if question.isEmpty, files.isEmpty, service == .claude {
-                // Just "/quick": open an empty chat on the fast model.
-                var components = URLComponents(url: service.homeURL, resolvingAgainstBaseURL: false)
-                components?.queryItems = [URLQueryItem(name: "model", value: Self.quickModel)]
-                if let url = components?.url { webView(for: service).load(URLRequest(url: url)) }
-                return
-            }
+        if let command = Self.modelCommand(in: prompt) {
             // ChatGPT has no such switch: just send the question.
-            startChat(question, files: files, in: service, model: service == .claude ? Self.quickModel : nil)
+            let model = service == .claude ? command.model : nil
+            if command.question.isEmpty, files.isEmpty {
+                webView(for: service).load(URLRequest(url: service.newChatURL(model: model ?? service.defaultModel)))
+            } else {
+                startChat(command.question, files: files, in: service, model: model)
+            }
             return
         }
         let webView = webView(for: service)
