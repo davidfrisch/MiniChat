@@ -103,7 +103,12 @@ struct QuickBarView: View {
                 .padding(.horizontal, 14)
             }
             inputRow
-                .frame(height: 64)
+                .padding(.vertical, 20)
+                .frame(minHeight: 64)
+                .fixedSize(horizontal: false, vertical: true)
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height in
+                    state.barInputHeight = height
+                }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
         .background(DragHandle())
@@ -136,7 +141,9 @@ struct QuickBarView: View {
             .buttonStyle(.plain)
             .help(L("Bytt tjeneste (Tab)"))
 
-            TextField(LF("Spør %@ …", state.active.title), text: $state.quickQuery)
+            // Grows to show long questions (up to 10 lines, then it scrolls).
+            TextField(LF("Spør %@ …", state.active.title), text: $state.quickQuery, axis: .vertical)
+                .lineLimit(1...10)
                 .textFieldStyle(.plain)
                 .font(.system(size: 17))
                 .focused($focused)

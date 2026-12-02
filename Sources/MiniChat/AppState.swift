@@ -117,6 +117,10 @@ final class AppState {
     /// Quick bar: a small input line shown instead of the full window after a break.
     var quickBarMode = false
     var quickQuery = ""
+    /// Height the quick bar's text needs (grows with long or multi-line questions).
+    var barInputHeight: CGFloat = 64 {
+        didSet { if barInputHeight != oldValue { PanelController.shared.updateBarHeight() } }
+    }
     /// Bumped to move keyboard focus into the quick bar.
     var focusTick = 0
     var quickAttachments: [QuickAttachment] = []

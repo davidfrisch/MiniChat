@@ -74,8 +74,10 @@ final class ChatPanel: NSPanel {
                 PanelController.shared.expandFromBar(sending: nil, newChat: false)
                 return
             }
-            // ↑ / ↓: earlier questions, like in Terminal.
-            if flags.subtracting([.function, .numericPad]).isEmpty, event.keyCode == 126 || event.keyCode == 125 {
+            // ↑ / ↓: earlier questions, like in Terminal (but they move between lines
+            // when the question has several).
+            if flags.subtracting([.function, .numericPad]).isEmpty, event.keyCode == 126 || event.keyCode == 125,
+               !AppState.shared.quickQuery.contains("\n"), AppState.shared.barInputHeight <= PanelController.singleLineBarHeight {
                 AppState.shared.navigatePrompts(older: event.keyCode == 126)
                 return
             }
@@ -311,6 +313,7 @@ final class PanelController {
     private var barFullFrame: NSRect?
     private static let normalMinSize = NSSize(width: 360, height: 320)
     private static let barHeight: CGFloat = 64
+    static let singleLineBarHeight: CGFloat = 70
     /// The window content, faded out while the bar grows into the full window.
     private weak var hostingView: NSView?
     private static let barWidth: CGFloat = 640
@@ -606,6 +609,7 @@ final class PanelController {
         }
         panel.setFrame(bar, display: false)
         state.quickQuery = ""
+        state.barInputHeight = Self.barHeight
         state.quickAttachments = []
         state.resetPromptNavigation()
         state.quickBarMode = true
@@ -614,17 +618,20 @@ final class PanelController {
         WebManager.shared.prewarmNewChat()
     }
 
-    /// Makes room for the attachment row (keeps the top edge where it is).
+    /// Makes room for long text and the attachment row. Grows upward (the bottom edge
+    /// stays put), since the bar sits in the lower part of the screen.
     func updateBarHeight() {
         let state = AppState.shared
         guard state.quickBarMode else { return }
-        let height = state.quickAttachments.isEmpty ? Self.barHeight : Self.barHeight + 66
+        let input = max(Self.barHeight, state.barInputHeight)
+        var height = state.quickAttachments.isEmpty ? input : input + 66
         var frame = panel.frame
+        if let visible = (panel.screen ?? NSScreen.main)?.visibleFrame {
+            height = min(height, visible.maxY - frame.minY)
+        }
         guard frame.height != height else { return }
-        let top = frame.maxY
         frame.size.height = height
-        frame.origin.y = top - height
-        panel.setFrame(frame, display: true, animate: state.animations)
+        panel.setFrame(frame, display: true, animate: false)
     }
 
     /// Opens the standard file picker and attaches the chosen files.
