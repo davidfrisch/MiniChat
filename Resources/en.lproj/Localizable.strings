@@ -194,3 +194,5 @@
 "Claude-modell for nye samtaler" = "Claude model for new chats";
 "Samme som på claude.ai" = "Same as on claude.ai";
 "Gjelder bare samtaler startet i Mini Chat. Skriv /opus, /sonnet eller /quick foran spørsmålet for å bytte for én samtale." = "Only for chats started in Mini Chat. Type /opus, /sonnet or /quick before the question to switch for one chat.";
+"Kopier svaret når du ber om retting" = "Copy the answer when you ask for a correction";
+"Når spørsmålet begynner med «corrige …», «correct …» eller /c, kopieres svaret når det er ferdig. /c ber om bare den rettede teksten." = "When the question starts with “corrige…”, “correct…” or /c, the answer is copied once it is done. /c asks for the corrected text only.";

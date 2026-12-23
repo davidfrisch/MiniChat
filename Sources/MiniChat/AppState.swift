@@ -262,6 +262,11 @@ final class AppState {
         didSet { UserDefaults.standard.set(claudeModel, forKey: "claudeModel") }
     }
 
+    /// Answers to "corrige…" are copied to the clipboard when done.
+    var copyCorrections: Bool = AppState.flag("copyCorrections", true) {
+        didSet { UserDefaults.standard.set(copyCorrections, forKey: "copyCorrections") }
+    }
+
     /// Copied text drops the page's fonts and colors, so it pastes in the target app's style.
     var neutralCopy: Bool = AppState.flag("neutralCopy", true) {
         didSet { UserDefaults.standard.set(neutralCopy, forKey: "neutralCopy") }
@@ -357,7 +362,10 @@ final class AppState {
         busy[service] = isBusy
         busySince[service] = isBusy ? Date() : nil
         updatePulse()
-        if wasBusy && !isBusy { answerFinished(service) }
+        if wasBusy && !isBusy {
+            answerFinished(service)
+            WebManager.shared.answerFinished(service)
+        }
     }
 
     private func answerFinished(_ service: Service) {

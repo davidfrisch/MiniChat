@@ -23,6 +23,8 @@ final class WebManager: NSObject, WKUIDelegate, WKNavigationDelegate, WKScriptMe
     /// Services where the quick bar opened a fresh chat in the background, so it is
     /// ready the moment you press Return. Undone if you close the bar without sending.
     private var prewarmed: Set<Service> = []
+    /// Services whose next finished answer is copied (it answers "corrige…").
+    var correctionPending: Set<Service> = []
     private var popups: [NSWindow] = []
 
     /// Regular Safari user agent, so the sites treat us like a normal browser.
@@ -61,6 +63,33 @@ final class WebManager: NSObject, WKUIDelegate, WKNavigationDelegate, WKScriptMe
           try { window.webkit.messageHandlers.minichat.postMessage({ busy }); } catch (e) {}
         }
       }, 500);
+    })();
+    """#
+
+    /// Tells the app what you send (Return in the input or the send button), so a
+    /// request to correct a text can have its answer copied when it is done.
+    private static let promptWatchScript = #"""
+    (() => {
+      if (window.__miniChatPrompt) return;
+      window.__miniChatPrompt = true;
+      const inputSelector = '#prompt-textarea, div.ProseMirror[contenteditable="true"], div[contenteditable="true"], textarea';
+      const sendSelector = '[data-testid="send-button"], button[aria-label*="send" i]';
+      let lastSent = 0;
+      const report = () => {
+        if (Date.now() - lastSent < 1000) return; // Return and the button for the same message
+        const input = document.querySelector(inputSelector);
+        if (!input) return;
+        const text = ((input.value !== undefined ? input.value : input.innerText) || '').trim();
+        if (!text) return;
+        lastSent = Date.now();
+        try { window.webkit.messageHandlers.minichatPrompt.postMessage(text); } catch (e) {}
+      };
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && e.target.closest && e.target.closest(inputSelector)) report();
+      }, true);
+      document.addEventListener('click', e => {
+        if (e.target.closest && e.target.closest(sendSelector)) report();
+      }, true);
     })();
     """#
 
@@ -105,6 +134,10 @@ final class WebManager: NSObject, WKUIDelegate, WKNavigationDelegate, WKScriptMe
             WKUserScript(source: Self.copyOnSelectScript, injectionTime: .atDocumentEnd, forMainFrameOnly: true)
         )
         configuration.userContentController.add(self, name: "minichatCopy")
+        configuration.userContentController.addUserScript(
+            WKUserScript(source: Self.promptWatchScript, injectionTime: .atDocumentEnd, forMainFrameOnly: true)
+        )
+        configuration.userContentController.add(self, name: "minichatPrompt")
 
         let webView = WKWebView(frame: .zero, configuration: configuration)
         webView.customUserAgent = Self.userAgent
@@ -220,8 +253,20 @@ final class WebManager: NSObject, WKUIDelegate, WKNavigationDelegate, WKScriptMe
         return (model, String(prompt[range.upperBound...]))
     }
 
-    func sendFromBar(_ prompt: String, files: [URL], in service: Service) {
+    func sendFromBar(_ typed: String, files: [URL], in service: Service) {
         restore(except: service)
+        var prompt = typed
+        if let command = Self.modelCommand(in: prompt), let expanded = Self.expandCorrectionCommand(command.question) {
+            prompt = prompt.replacingOccurrences(of: command.question, with: expanded)
+        } else if let expanded = Self.expandCorrectionCommand(prompt) {
+            prompt = expanded
+        }
+        // The page may send a question from the address by itself, unseen by the
+        // prompt watcher: remember a correction request here too.
+        let asked = Self.modelCommand(in: prompt)?.question ?? prompt
+        if AppState.shared.copyCorrections && Self.isCorrectionRequest(asked) {
+            correctionPending.insert(service)
+        }
         if let command = Self.modelCommand(in: prompt) {
             // ChatGPT has no such switch: just send the question.
             let model = service == .claude ? command.model : nil
@@ -427,6 +472,17 @@ final class WebManager: NSObject, WKUIDelegate, WKNavigationDelegate, WKScriptMe
 
     func userContentController(_ userContentController: WKUserContentController,
                                didReceive message: WKScriptMessage) {
+        if message.name == "minichatPrompt" {
+            guard let text = message.body as? String,
+                  let webView = message.webView,
+                  let service = service(for: webView) else { return }
+            if AppState.shared.copyCorrections && Self.isCorrectionRequest(text) {
+                correctionPending.insert(service)
+            } else {
+                correctionPending.remove(service)
+            }
+            return
+        }
         if message.name == "minichatCopy" {
             guard AppState.shared.copyOnSelect,
                   let body = message.body as? [String: Any],
