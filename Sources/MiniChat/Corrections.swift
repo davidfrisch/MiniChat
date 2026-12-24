@@ -14,10 +14,11 @@ extension WebManager {
             + "Réponds uniquement avec le texte corrigé, sans guillemets ni commentaire :\n\n" + text
     }
 
-    /// The question starts with a request to correct ("corrige…", "correct this…", "relis…").
+    /// The question asks for a correction anywhere in it ("fix", "corrige", "relis"…).
     static func isCorrectionRequest(_ text: String) -> Bool {
-        text.range(of: "^\\s*(corrige|corriger|corrigé|corrigez|correct|correction|relis|proofread)",
-                   options: [.regularExpression, .caseInsensitive]) != nil
+        let words = "corrig\\p{L}*|correct|correction|fix|relis|reformule|réécris|rewrite|proofread"
+        return text.range(of: "(?<!\\p{L})(\(words))(?!\\p{L})",
+                          options: [.regularExpression, .caseInsensitive]) != nil
     }
 
     private static let lastAnswerScript = #"""

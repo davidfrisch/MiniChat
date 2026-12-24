@@ -149,7 +149,7 @@ struct GeneralSettings: View {
                 Toggle("Åpne der musepekeren er", isOn: $state.openAtMouse)
                 Toggle("Kopier markert tekst automatisk", isOn: $state.copyOnSelect)
                 Toggle("Kopier svaret når du ber om retting", isOn: $state.copyCorrections)
-                Text("Når spørsmålet begynner med «corrige …», «correct …» eller /c, kopieres svaret når det er ferdig. /c ber om bare den rettede teksten.")
+                Text("Når spørsmålet inneholder «fix», «corrige», «relis» … eller begynner med /c, kopieres svaret når det er ferdig. /c ber om bare den rettede teksten.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
                 Toggle("Kopier uten skrifttype og farger", isOn: $state.neutralCopy)
